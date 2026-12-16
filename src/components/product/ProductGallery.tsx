@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useRef } from "react";
 
 type Props = {
@@ -12,7 +13,6 @@ export default function ProductGallery({ images, name }: Props) {
   const [imgErrors, setImgErrors] = useState<Record<number, boolean>>({});
   const [isZoomed, setIsZoomed] = useState(false);
 
-  // Touch swipe
   const touchStartX = useRef<number>(0);
   const touchEndX = useRef<number>(0);
 
@@ -34,7 +34,6 @@ export default function ProductGallery({ images, name }: Props) {
     setActiveIndex(index);
   };
 
-  // ============ TOUCH HANDLERS (Mobile Swipe) ============
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
   };
@@ -62,11 +61,13 @@ export default function ProductGallery({ images, name }: Props) {
   const mainImage = images[activeIndex] || images[0];
   const hasMultipleImages = images.length > 1;
 
+  const isRemote = (url: string) => url.startsWith("http");
+
   return (
     <div className="flex flex-col gap-3 md:gap-4">
       {/* ============ MAIN IMAGE ============ */}
       <div
-        className="relative w-full aspect-[3/4] overflow-hidden bg-gray-100 border border-gray-200 group select-none"
+        className="relative w-full aspect-[3/4] overflow-hidden bg-[#1a1a1a] border border-[#2a2a2a] group select-none"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -74,9 +75,22 @@ export default function ProductGallery({ images, name }: Props) {
         onMouseLeave={() => setIsZoomed(false)}
       >
         {imgErrors[activeIndex] ? (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300 text-gray-400 text-sm font-semibold uppercase text-center p-4">
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#2a2a2a] text-[#666] text-sm font-semibold uppercase text-center p-4">
             {name}
           </div>
+        ) : isRemote(mainImage) ? (
+          <Image
+            src={mainImage}
+            alt={`${name} - Image ${activeIndex + 1}`}
+            fill
+            sizes="(max-width: 768px) 100vw, 50vw"
+            priority={activeIndex === 0}
+            className={`object-cover transition-transform duration-300 ${
+              isZoomed ? "scale-110" : "scale-100"
+            }`}
+            onError={() => handleError(activeIndex)}
+            draggable={false}
+          />
         ) : (
           <img
             src={mainImage}
@@ -89,13 +103,13 @@ export default function ProductGallery({ images, name }: Props) {
           />
         )}
 
-        {/* ============ LEFT ARROW (Desktop) ============ */}
+        {/* LEFT ARROW */}
         {hasMultipleImages && (
           <button
             type="button"
             onClick={goToPrev}
             aria-label="Previous image"
-            className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-white/90 hover:bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+            className="hidden md:flex absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-[#0a0a0a]/80 hover:bg-[#0a0a0a] text-[#f5f5f5] rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -113,13 +127,13 @@ export default function ProductGallery({ images, name }: Props) {
           </button>
         )}
 
-        {/* ============ RIGHT ARROW (Desktop) ============ */}
+        {/* RIGHT ARROW */}
         {hasMultipleImages && (
           <button
             type="button"
             onClick={goToNext}
             aria-label="Next image"
-            className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-white/90 hover:bg-white rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+            className="hidden md:flex absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center bg-[#0a0a0a]/80 hover:bg-[#0a0a0a] text-[#f5f5f5] rounded-full shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -137,14 +151,14 @@ export default function ProductGallery({ images, name }: Props) {
           </button>
         )}
 
-        {/* ============ IMAGE COUNTER (Top Right) ============ */}
+        {/* IMAGE COUNTER */}
         {hasMultipleImages && (
-          <div className="absolute top-3 right-3 z-10 bg-black/60 text-white text-[10px] md:text-xs font-bold px-2 py-1">
+          <div className="absolute top-3 right-3 z-10 bg-[#0a0a0a]/80 text-[#f5f5f5] text-[10px] md:text-xs font-bold px-2 py-1">
             {activeIndex + 1} / {images.length}
           </div>
         )}
 
-        {/* ============ DOTS INDICATOR (Bottom) ============ */}
+        {/* DOTS */}
         {hasMultipleImages && (
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5">
             {images.map((_, index) => (
@@ -155,8 +169,8 @@ export default function ProductGallery({ images, name }: Props) {
                 aria-label={`Go to image ${index + 1}`}
                 className={`transition-all duration-300 rounded-full ${
                   index === activeIndex
-                    ? "w-6 h-2 bg-white"
-                    : "w-2 h-2 bg-white/60 hover:bg-white/90"
+                    ? "w-6 h-2 bg-[#d4af37]"
+                    : "w-2 h-2 bg-[#f5f5f5]/50 hover:bg-[#f5f5f5]/80"
                 }`}
               />
             ))}
@@ -174,15 +188,25 @@ export default function ProductGallery({ images, name }: Props) {
               onClick={() => goToSlide(index)}
               className={`relative flex-shrink-0 w-16 h-20 md:w-20 md:h-24 overflow-hidden border-2 transition ${
                 index === activeIndex
-                  ? "border-black"
-                  : "border-transparent hover:border-gray-300"
+                  ? "border-[#d4af37]"
+                  : "border-transparent hover:border-[#3a3a3a]"
               }`}
               aria-label={`View image ${index + 1}`}
             >
               {imgErrors[index] ? (
-                <div className="w-full h-full bg-gray-200 flex items-center justify-center text-[10px] text-gray-400">
+                <div className="w-full h-full bg-[#1a1a1a] flex items-center justify-center text-[10px] text-[#666]">
                   No img
                 </div>
+              ) : isRemote(img) ? (
+                <Image
+                  src={img}
+                  alt={`${name} ${index + 1}`}
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                  onError={() => handleError(index)}
+                  draggable={false}
+                />
               ) : (
                 <img
                   src={img}

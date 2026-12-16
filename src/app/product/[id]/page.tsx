@@ -45,17 +45,17 @@ export default async function ProductPage({ params }: Props) {
       : [product.image || "/placeholder.jpg"];
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-[#0a0a0a] text-[#f5f5f5]">
       <TopBar />
       <Navbar />
 
-      {/* Breadcrumb — no borders, no background */}
+      {/* Breadcrumb */}
       <div className="container-custom pt-6 md:pt-8">
-        <nav className="flex items-center gap-2 text-[11px] md:text-xs uppercase tracking-wide text-gray-500">
+        <nav className="flex items-center gap-2 text-[11px] md:text-xs uppercase tracking-wide text-[#a0a0a0]">
           <Link
             href="/"
             prefetch={true}
-            className="hover:text-black transition"
+            className="hover:text-[#d4af37] transition"
           >
             Home
           </Link>
@@ -65,20 +65,20 @@ export default async function ProductPage({ params }: Props) {
               <Link
                 href={`/category/${product.category_slug}`}
                 prefetch={true}
-                className="hover:text-black transition"
+                className="hover:text-[#d4af37] transition"
               >
                 {product.category_name}
               </Link>
               <span>/</span>
             </>
           )}
-          <span className="text-black font-semibold truncate">
+          <span className="text-[#f5f5f5] font-semibold truncate">
             {product.name}
           </span>
         </nav>
       </div>
 
-      {/* Main Content — same white background, no separators */}
+      {/* Main Content */}
       <div className="container-custom py-6 md:py-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-12">
           <div>
@@ -96,6 +96,7 @@ export default async function ProductPage({ params }: Props) {
                 categorySlug: product.category_slug || "",
                 description: product.description ?? undefined,
                 sizes: product.sizes,
+                sizeStock: product.size_stock, // ← per-size stock
                 colors: product.colors,
                 stock: product.stock,
                 isSale: product.is_sale,
@@ -109,15 +110,15 @@ export default async function ProductPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Related Products — no top border */}
+      {/* Related Products */}
       {related.length > 0 && (
         <section className="py-10 md:py-14">
           <div className="container-custom">
             <div className="mb-6 md:mb-8">
-              <h2 className="text-lg md:text-2xl font-bold uppercase tracking-wide">
+              <h2 className="text-lg md:text-2xl font-bold uppercase tracking-wide text-[#f5f5f5]">
                 You May Also Like
               </h2>
-              <div className="w-12 h-1 bg-black mt-2" />
+              <div className="w-12 h-1 bg-[#d4af37] mt-2" />
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
@@ -128,7 +129,7 @@ export default async function ProductPage({ params }: Props) {
                   prefetch={true}
                   className="group flex flex-col"
                 >
-                  <div className="relative w-full aspect-[3/4] overflow-hidden bg-gray-100 border border-gray-200">
+                  <div className="relative w-full aspect-[3/4] overflow-hidden bg-[#1a1a1a] border border-[#2a2a2a]">
                     <img
                       src={p.image || "/placeholder.jpg"}
                       alt={p.name}
@@ -137,26 +138,26 @@ export default async function ProductPage({ params }: Props) {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     {p.is_sale && (
-                      <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 uppercase">
+                      <span className="absolute top-2 left-2 bg-[#d4af37] text-[#0a0a0a] text-[10px] font-bold px-2 py-1 uppercase">
                         Sale
                       </span>
                     )}
                     {p.is_new && !p.is_sale && (
-                      <span className="absolute top-2 left-2 bg-black text-white text-[10px] font-bold px-2 py-1 uppercase">
+                      <span className="absolute top-2 left-2 bg-[#0a0a0a] text-[#d4af37] border border-[#d4af37] text-[10px] font-bold px-2 py-1 uppercase">
                         New
                       </span>
                     )}
                   </div>
                   <div className="mt-3">
-                    <h3 className="text-sm font-medium line-clamp-2 group-hover:text-gray-600">
+                    <h3 className="text-sm font-medium line-clamp-2 text-[#f5f5f5] group-hover:text-[#d4af37]">
                       {p.name}
                     </h3>
                     <div className="flex items-center gap-2 mt-1">
-                      <span className="text-sm font-bold">
+                      <span className="text-sm font-bold text-[#f5f5f5]">
                         ৳{p.price.toLocaleString()}
                       </span>
                       {p.old_price && (
-                        <span className="text-xs text-gray-400 line-through">
+                        <span className="text-xs text-[#888888] line-through">
                           ৳{p.old_price.toLocaleString()}
                         </span>
                       )}

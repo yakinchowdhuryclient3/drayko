@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #000000;
-  --color-secondary: #ffffff;
-  --color-accent: #e53935;
-  --color-gray-light: #f5f5f5;
-  --color-gray-border: #e5e5e5;
-  --color-gray-text: #666666;
+  --color-primary: #d4af37;
+  --color-secondary: #0a0a0a;
+  --color-accent: #f5d76e;
+  --color-gray-light: #1a1a1a;
+  --color-gray-border: #2a2a2a;
+  --color-gray-text: #a0a0a0;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
@@ -17,8 +17,8 @@
 
 html,
 body {
-  background: #ffffff;
-  color: #000000;
+  background: #0a0a0a;
+  color: #f5f5f5;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -39,4 +39,164 @@ body {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* ===== BLACK & GOLD OVERRIDES ===== */
+
+/* White backgrounds -> dark */
+.bg-white { background-color: #0a0a0a !important; }
+.bg-gray-50, .bg-gray-100, .bg-gray-light { background-color: #1a1a1a !important; }
+.bg-gray-200 { background-color: #222222 !important; }
+
+/* ⭐ HOVER STATES — white -> dark (mouse nile shada hoy na) */
+.hover\:bg-gray-50:hover,
+.hover\:bg-gray-100:hover,
+.hover\:bg-gray-200:hover {
+  background-color: #222222 !important;
+}
+
+.hover\:bg-black:hover,
+.hover\:bg-gray-800:hover,
+.hover\:bg-gray-900:hover {
+  background-color: #d4af37 !important;
+  color: #0a0a0a !important;
+}
+
+.hover\:text-black:hover {
+  color: #d4af37 !important;
+}
+
+.hover\:text-gray-600:hover,
+.hover\:text-gray-500:hover {
+  color: #d4af37 !important;
+}
+
+.hover\:border-black:hover,
+.hover\:border-gray-400:hover {
+  border-color: #d4af37 !important;
+}
+
+/* Black text -> light */
+.text-black { color: #f5f5f5 !important; }
+.text-gray-900, .text-gray-800, .text-neutral-900, .text-neutral-800,
+.text-zinc-900, .text-slate-900, .text-stone-900 {
+  color: #f5f5f5 !important;
+}
+.text-gray-700 { color: #f5f5f5 !important; }
+.text-gray-600, .text-gray-text { color: #a0a0a0 !important; }
+.text-gray-500 { color: #a0a0a0 !important; }
+.text-gray-400 { color: #888888 !important; }
+
+/* Borders */
+.border-gray-200, .border-gray-border { border-color: #2a2a2a !important; }
+.border-gray-300 { border-color: #333333 !important; }
+.border-gray-100 { border-color: #1f1f1f !important; }
+
+/* Divider / divide */
+.divide-gray-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1f1f1f !important;
+}
+.divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #2a2a2a !important;
+}
+
+/* Red accent -> gold */
+.bg-red-600, .bg-red-500, .bg-accent {
+  background-color: #d4af37 !important;
+  color: #0a0a0a !important;
+}
+.text-red-600, .text-red-500 { color: #d4af37 !important; }
+.border-red-600 { border-color: #d4af37 !important; }
+
+/* Cards / sections with white bg */
+section, main, header, footer {
+  background-color: #0a0a0a;
+}
+
+/* Input fields */
+input, select, textarea {
+  background-color: #1a1a1a !important;
+  color: #f5f5f5 !important;
+  border-color: #2a2a2a !important;
+}
+input::placeholder, textarea::placeholder {
+  color: #666666 !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0a; }
+::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #f5d76e; }
+
+/* Cut / old price (strikethrough) */
+.line-through, del, s {
+  color: #888888 !important;
+}
+
+/* Card title link */
+a h3, a p, h3, .product-title {
+  color: #f5f5f5;
+}
+
+/* Product card container — border dark */
+.product-card, [class*="product"] {
+  border-color: #2a2a2a;
+}
+
+/* ===== SIZE / OPTION / QUANTITY BUTTONS ===== */
+
+.product-info button,
+.size-button,
+button[data-size] {
+  background-color: #1a1a1a !important;
+  color: #f5f5f5 !important;
+  border: 1px solid #3a3a3a !important;
+  min-width: 44px;
+  padding: 8px 14px;
+  transition: all 0.2s ease;
+}
+
+.product-info button:hover,
+.size-button:hover,
+button[data-size]:hover {
+  border-color: #d4af37 !important;
+  color: #d4af37 !important;
+}
+
+.product-info button.bg-black,
+.product-info button[aria-pressed="true"],
+.product-info button[data-selected="true"],
+.size-button.active,
+.size-button.selected,
+button[data-size].selected {
+  background-color: #d4af37 !important;
+  color: #0a0a0a !important;
+  border-color: #d4af37 !important;
+  font-weight: 700;
+}
+
+.product-info .quantity button,
+button[aria-label="decrease"],
+button[aria-label="increase"] {
+  background-color: #1a1a1a !important;
+  color: #f5f5f5 !important;
+  border-color: #3a3a3a !important;
+}
+/* ⭐ Category / page header section — force dark */
+.bg-gray-50,
+.bg-blue-50,
+.bg-slate-50,
+.bg-neutral-50,
+.bg-zinc-50 {
+  background-color: #1a1a1a !important;
+}
+
+/* Gradient headers */
+.from-gray-50,
+.to-gray-50,
+.from-white,
+.to-white {
+  --tw-gradient-from: #1a1a1a !important;
+  --tw-gradient-to: #0a0a0a !important;
 }

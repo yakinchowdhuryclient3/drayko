@@ -74,19 +74,74 @@ export type OrderInput = {
 export async function generateOrderNumber(): Promise<string> {
   const supabase = createClient();
 
-  // Get count of existing orders
   const { count, error } = await supabase
     .from("orders")
     .select("*", { count: "exact", head: true });
 
   if (error) {
     console.error("Error counting orders:", error);
-    // Fallback: timestamp based
     return `DRK-${Date.now().toString().slice(-6)}`;
   }
 
   const nextNumber = (count || 0) + 1;
   return `DRK-${String(nextNumber).padStart(4, "0")}`;
+}
+
+// ============ STOCK DEDUCTION (per-size) ============
+async function deductStockPerSize(
+  items: CartItemInput[]
+): Promise<void> {
+  const supabase = createClient();
+
+  try {
+    for (const item of items) {
+      if (!item.product_id) continue;
+
+      const { data: prod } = await supabase
+        .from("products")
+        .select("id, stock, size_stock, sizes")
+        .eq("id", item.product_id)
+        .single();
+
+      if (!prod) continue;
+
+      const currentSizeStock: Record<string, number> =
+        prod.size_stock && typeof prod.size_stock === "object"
+          ? { ...prod.size_stock }
+          : {};
+
+      const hasSize =
+        item.size &&
+        currentSizeStock[item.size] !== undefined &&
+        currentSizeStock[item.size] !== null;
+
+      if (hasSize) {
+        currentSizeStock[item.size] = Math.max(
+          0,
+          Number(currentSizeStock[item.size]) - item.quantity
+        );
+      }
+
+      const productHasSizes = prod.sizes && prod.sizes.length > 0;
+
+      const newTotalStock = productHasSizes
+        ? Object.values(currentSizeStock).reduce(
+            (sum: number, v: any) => sum + (Number(v) || 0),
+            0
+          )
+        : Math.max(0, Number(prod.stock || 0) - item.quantity);
+
+      await supabase
+        .from("products")
+        .update({
+          size_stock: currentSizeStock,
+          stock: newTotalStock,
+        })
+        .eq("id", prod.id);
+    }
+  } catch (stockErr) {
+    console.error("Stock deduction error:", stockErr);
+  }
 }
 
 // ============ CREATE ORDER ============
@@ -147,8 +202,10 @@ export async function createOrder(
 
     if (itemsError) {
       console.error("Error inserting order items:", itemsError);
-      // Order created but items failed — still return order
     }
+
+    // ⭐ Deduct stock per size
+    await deductStockPerSize(input.items);
 
     return { order: orderData as Order, error: null };
   } catch (error) {

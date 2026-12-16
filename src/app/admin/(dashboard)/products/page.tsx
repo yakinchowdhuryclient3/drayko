@@ -36,6 +36,7 @@ type Product = {
   old_price: number | null;
   stock: number;
   sizes: string[];
+  size_stock: Record<string, number> | null;
   colors: ColorItem[];
   rating: number;
   reviews_count: number;
@@ -50,7 +51,6 @@ type Product = {
   images?: ProductImage[];
 };
 
-// ============ COLOR PRESETS ============
 const COLOR_PRESETS = [
   { name: "Black", hex: "#000000" },
   { name: "White", hex: "#ffffff" },
@@ -101,9 +101,9 @@ export default function ProductsAdminPage() {
   });
 
   const [sizes, setSizes] = useState<string[]>([]);
+  const [sizeStock, setSizeStock] = useState<Record<string, number>>({});
   const [sizeInput, setSizeInput] = useState("");
 
-  // Colors as objects
   const [colors, setColors] = useState<ColorItem[]>([]);
   const [newColorName, setNewColorName] = useState("");
   const [newColorHex, setNewColorHex] = useState("#000000");
@@ -147,6 +147,10 @@ export default function ProductsAdminPage() {
       const formatted = (prods || []).map((p: any) => ({
         ...p,
         colors: Array.isArray(p.colors) ? p.colors : [],
+        size_stock:
+          p.size_stock && typeof p.size_stock === "object"
+            ? p.size_stock
+            : {},
         category_name: p.categories?.name || "Uncategorized",
         images: (p.product_images || []).sort(
           (a: any, b: any) => a.sort_order - b.sort_order
@@ -205,6 +209,7 @@ export default function ProductsAdminPage() {
       is_active: true,
     });
     setSizes([]);
+    setSizeStock({});
     setColors([]);
     setImages([]);
     setSizeInput("");
@@ -233,6 +238,7 @@ export default function ProductsAdminPage() {
       is_active: product.is_active,
     });
     setSizes(product.sizes || []);
+    setSizeStock(product.size_stock || {});
     setColors(
       Array.isArray(product.colors)
         ? product.colors.map((c: any) =>
@@ -257,12 +263,25 @@ export default function ProductsAdminPage() {
     const s = sizeInput.trim().toUpperCase();
     if (s && !sizes.includes(s)) {
       setSizes([...sizes, s]);
+      setSizeStock((prev) => ({ ...prev, [s]: prev[s] ?? 0 }));
       setSizeInput("");
     }
   };
 
   const removeSize = (size: string) => {
     setSizes(sizes.filter((s) => s !== size));
+    setSizeStock((prev) => {
+      const next = { ...prev };
+      delete next[size];
+      return next;
+    });
+  };
+
+  const updateSizeStock = (size: string, value: number) => {
+    setSizeStock((prev) => ({
+      ...prev,
+      [size]: Math.max(0, Math.floor(Number(value) || 0)),
+    }));
   };
 
   // ============ COLORS ============
@@ -438,6 +457,18 @@ export default function ProductsAdminPage() {
     setSaving(true);
 
     try {
+      // total stock = sum of per-size stock if sizes exist
+      const totalStock =
+        sizes.length > 0
+          ? sizes.reduce((sum, s) => sum + (sizeStock[s] ?? 0), 0)
+          : Number(form.stock) || 0;
+
+      // Only keep stock for current sizes
+      const cleanedSizeStock: Record<string, number> = {};
+      sizes.forEach((s) => {
+        cleanedSizeStock[s] = sizeStock[s] ?? 0;
+      });
+
       const productData = {
         name: form.name.trim(),
         slug: form.slug.trim() || null,
@@ -445,8 +476,9 @@ export default function ProductsAdminPage() {
         category_id: form.category_id || null,
         price: Number(form.price),
         old_price: form.old_price ? Number(form.old_price) : null,
-        stock: Number(form.stock) || 0,
+        stock: totalStock,
         sizes: sizes,
+        size_stock: cleanedSizeStock,
         colors: colors,
         is_sale: form.is_sale,
         is_new: form.is_new,
@@ -679,6 +711,18 @@ export default function ProductsAdminPage() {
                         </span>
                       )}
                     </div>
+                    {product.sizes?.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {product.sizes.map((s) => (
+                          <span
+                            key={s}
+                            className="text-[10px] bg-gray-100 border border-gray-200 px-1.5 py-0.5 font-bold"
+                          >
+                            {s}: {product.size_stock?.[s] ?? 0}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -809,17 +853,47 @@ export default function ProductsAdminPage() {
                         </div>
                       </td>
                       <td className="px-4 py-3">
-                        <span
-                          className={`text-xs font-bold ${
-                            product.stock > 0
-                              ? product.stock < 5
-                                ? "text-orange-600"
-                                : "text-green-600"
-                              : "text-red-600"
-                          }`}
-                        >
-                          {product.stock}
-                        </span>
+                        {product.sizes?.length > 0 ? (
+                          <div className="flex flex-col gap-1">
+                            <div className="flex flex-wrap gap-1">
+                              {product.sizes.map((s) => (
+                                <span
+                                  key={s}
+                                  className={`text-[10px] font-bold px-1.5 py-0.5 border ${
+                                    (product.size_stock?.[s] ?? 0) > 0
+                                      ? "bg-gray-50 border-gray-200 text-gray-700"
+                                      : "bg-red-50 border-red-200 text-red-600"
+                                  }`}
+                                >
+                                  {s}: {product.size_stock?.[s] ?? 0}
+                                </span>
+                              ))}
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold ${
+                                product.stock > 0
+                                  ? product.stock < 5
+                                    ? "text-orange-600"
+                                    : "text-green-600"
+                                  : "text-red-600"
+                              }`}
+                            >
+                              Total: {product.stock}
+                            </span>
+                          </div>
+                        ) : (
+                          <span
+                            className={`text-xs font-bold ${
+                              product.stock > 0
+                                ? product.stock < 5
+                                  ? "text-orange-600"
+                                  : "text-green-600"
+                                : "text-red-600"
+                            }`}
+                          >
+                            {product.stock}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-1">
@@ -986,7 +1060,7 @@ export default function ProductsAdminPage() {
               {/* PRICING */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 pb-2 border-b border-gray-200">
-                  Pricing & Stock
+                  Pricing
                 </h3>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -1026,21 +1100,113 @@ export default function ProductsAdminPage() {
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
-                    Stock
-                  </label>
+                {/* Stock only if no sizes */}
+                {sizes.length === 0 && (
+                  <div>
+                    <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                      Stock
+                    </label>
+                    <input
+                      type="number"
+                      value={form.stock}
+                      onChange={(e) =>
+                        setForm({ ...form, stock: e.target.value })
+                      }
+                      min="0"
+                      step="1"
+                      className="w-full h-11 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* SIZES WITH PER-SIZE STOCK */}
+              <div className="space-y-3">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 pb-2 border-b border-gray-200">
+                  Sizes &amp; Stock (per size)
+                </h3>
+
+                <div className="flex gap-2">
                   <input
-                    type="number"
-                    value={form.stock}
-                    onChange={(e) =>
-                      setForm({ ...form, stock: e.target.value })
-                    }
-                    min="0"
-                    step="1"
-                    className="w-full h-11 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
+                    type="text"
+                    value={sizeInput}
+                    onChange={(e) => setSizeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        addSize();
+                      }
+                    }}
+                    placeholder="e.g. S, M, L, XL"
+                    className="flex-1 h-10 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
                   />
+                  <button
+                    type="button"
+                    onClick={addSize}
+                    className="h-10 px-4 bg-gray-100 text-xs font-bold uppercase tracking-wider hover:bg-gray-200 transition"
+                  >
+                    Add Size
+                  </button>
                 </div>
+
+                {sizes.length > 0 && (
+                  <div className="space-y-2">
+                    {sizes.map((size) => (
+                      <div
+                        key={size}
+                        className="flex items-center gap-3 bg-gray-50 border border-gray-200 px-3 py-2"
+                      >
+                        <span className="text-sm font-bold w-14 uppercase">
+                          {size}
+                        </span>
+                        <label className="text-[11px] uppercase tracking-wide text-gray-500">
+                          Stock:
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={sizeStock[size] ?? 0}
+                          onChange={(e) =>
+                            updateSizeStock(size, Number(e.target.value))
+                          }
+                          className="w-24 h-9 px-2 border border-gray-300 text-sm focus:outline-none focus:border-black"
+                        />
+                        <span className="text-xs text-gray-500">pcs</span>
+                        <button
+                          type="button"
+                          onClick={() => removeSize(size)}
+                          className="ml-auto text-gray-500 hover:text-red-600"
+                          aria-label={`Remove ${size}`}
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          >
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                          </svg>
+                        </button>
+                      </div>
+                    ))}
+                    <div className="text-xs text-gray-600 pt-1">
+                      Total stock:{" "}
+                      <b>
+                        {sizes.reduce(
+                          (sum, s) => sum + (sizeStock[s] ?? 0),
+                          0
+                        )}
+                      </b>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* PRODUCT IMAGES */}
@@ -1200,7 +1366,7 @@ export default function ProductsAdminPage() {
                 </div>
               </div>
 
-              {/* ⭐ SIZE GUIDE SECTION */}
+              {/* SIZE GUIDE */}
               <div className="space-y-4">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 pb-2 border-b border-gray-200">
                   Size Guide (Optional)
@@ -1307,76 +1473,12 @@ export default function ProductsAdminPage() {
                 )}
               </div>
 
-              {/* SIZES */}
-              <div className="space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 pb-2 border-b border-gray-200">
-                  Sizes
-                </h3>
-
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={sizeInput}
-                    onChange={(e) => setSizeInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addSize();
-                      }
-                    }}
-                    placeholder="e.g. S, M, L, XL"
-                    className="flex-1 h-10 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
-                  />
-                  <button
-                    type="button"
-                    onClick={addSize}
-                    className="h-10 px-4 bg-gray-100 text-xs font-bold uppercase tracking-wider hover:bg-gray-200 transition"
-                  >
-                    Add
-                  </button>
-                </div>
-
-                {sizes.length > 0 && (
-                  <div className="flex flex-wrap gap-2">
-                    {sizes.map((size) => (
-                      <span
-                        key={size}
-                        className="inline-flex items-center gap-2 bg-gray-100 px-3 py-1.5 text-xs font-bold"
-                      >
-                        {size}
-                        <button
-                          type="button"
-                          onClick={() => removeSize(size)}
-                          className="text-gray-500 hover:text-red-600"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="12"
-                            height="12"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <line x1="18" y1="6" x2="6" y2="18" />
-                            <line x1="6" y1="6" x2="18" y2="18" />
-                          </svg>
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* ⭐ COLORS — NEW SECTION */}
+              {/* COLORS */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500 pb-2 border-b border-gray-200">
                   Colors
                 </h3>
 
-                {/* ADD NEW COLOR */}
                 <div className="border border-gray-200 p-3 bg-gray-50">
                   <p className="text-[11px] text-gray-600 mb-2 font-semibold">
                     Add a new color:
@@ -1420,7 +1522,6 @@ export default function ProductsAdminPage() {
                     </div>
                   </div>
 
-                  {/* PRESETS */}
                   <p className="text-[11px] text-gray-500 mb-2">
                     Quick add from presets:
                   </p>
@@ -1457,7 +1558,6 @@ export default function ProductsAdminPage() {
                   </div>
                 </div>
 
-                {/* SELECTED COLORS */}
                 {colors.length > 0 && (
                   <div>
                     <p className="text-[11px] text-gray-600 font-semibold mb-2">

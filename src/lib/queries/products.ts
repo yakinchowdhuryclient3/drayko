@@ -16,6 +16,7 @@ export type Product = {
   old_price: number | null;
   stock: number;
   sizes: string[];
+  size_stock: Record<string, number> | null;
   colors: ColorItem[];
   rating: number;
   reviews_count: number;
@@ -57,10 +58,17 @@ async function formatProduct(supabase: any, product: any): Promise<Product> {
       .filter((c: any): c is ColorItem => c !== null);
   }
 
+  // ⭐ size_stock normalize
+  let size_stock: Record<string, number> | null = null;
+  if (product.size_stock && typeof product.size_stock === "object") {
+    size_stock = product.size_stock;
+  }
+
   return {
     ...product,
     colors,
     sizes: Array.isArray(product.sizes) ? product.sizes : [],
+    size_stock,
     category_slug: product.categories?.slug,
     category_name: product.categories?.name,
     image: images[0] || "/placeholder.jpg",

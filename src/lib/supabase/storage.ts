@@ -2,6 +2,59 @@ import { createClient } from "@/lib/supabase/client";
 
 type Bucket = "product-images" | "category-images" | "slides" | "size-guides";
 
+// ============ COMPRESS IMAGE (client-side, canvas) ============
+async function compressImage(file: File): Promise<File> {
+  // Small files (< 200KB) — direct upload
+  if (file.size < 200 * 1024) return file;
+
+  // GIF — animate thake, compress korle nosto hoy
+  if (file.type === "image/gif") return file;
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+
+    img.onload = () => {
+      // Max 1200px width/height
+      const maxDim = 1200;
+      let { width, height } = img;
+
+      if (width > height && width > maxDim) {
+        height = Math.round((height * maxDim) / width);
+        width = maxDim;
+      } else if (height > maxDim) {
+        width = Math.round((width * maxDim) / height);
+        height = maxDim;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+      ctx?.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          // Same filename, JPEG type
+          const baseName = file.name.replace(/\.[^.]+$/, "");
+          const newFile = new File([blob], `${baseName}.jpg`, {
+            type: "image/jpeg",
+          });
+          resolve(newFile);
+        },
+        "image/jpeg",
+        0.82 // quality 82%
+      );
+    };
+
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+}
+
 // ============ UPLOAD IMAGE ============
 export async function uploadImage(
   file: File,
@@ -11,7 +64,10 @@ export async function uploadImage(
   try {
     const supabase = createClient();
 
-    const ext = file.name.split(".").pop() || "jpg";
+    // ⭐ Compress before upload
+    const compressed = await compressImage(file);
+
+    const ext = compressed.name.split(".").pop() || "jpg";
     const timestamp = Date.now();
     const random = Math.random().toString(36).substring(7);
     const fileName = `${timestamp}-${random}.${ext}`;
@@ -20,8 +76,8 @@ export async function uploadImage(
 
     const { error: uploadError } = await supabase.storage
       .from(bucket)
-      .upload(filePath, file, {
-        cacheControl: "3600",
+      .upload(filePath, compressed, {
+        cacheControl: "31536000", // 1 year cache — egress bachay
         upsert: false,
       });
 

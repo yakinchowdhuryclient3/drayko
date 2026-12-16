@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 
 type ColorItem = {
@@ -37,7 +38,9 @@ export default function ProductCard({ product }: Props) {
   const image =
     product.image ||
     (Array.isArray(product.images) ? product.images[0] : null) ||
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='400'%3E%3Crect fill='%23f3f4f6' width='300' height='400'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='14' fill='%239ca3af' text-anchor='middle' dominant-baseline='middle'%3ENo Image%3C/text%3E%3C/svg%3E";
+    "";
+
+  const isRemote = image.startsWith("http");
 
   return (
     <Link
@@ -45,12 +48,22 @@ export default function ProductCard({ product }: Props) {
       prefetch={true}
       className="group flex flex-col"
     >
-      <div className="relative w-full aspect-[3/4] overflow-hidden bg-gray-100 border border-gray-200">
-        {imgError ? (
-          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-100 to-gray-300 text-gray-400 text-xs font-semibold uppercase text-center p-2">
+      <div className="relative w-full aspect-[3/4] overflow-hidden bg-[#1a1a1a] border border-[#2a2a2a]">
+        {imgError || !image ? (
+          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1a1a1a] to-[#2a2a2a] text-[#666] text-xs font-semibold uppercase text-center p-2">
             {product.name}
           </div>
+        ) : isRemote ? (
+          <Image
+            src={image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={() => setImgError(true)}
+          />
         ) : (
+          // Local image (e.g. /placeholder.jpg) — direct img
           <img
             src={image}
             alt={product.name}
@@ -62,29 +75,29 @@ export default function ProductCard({ product }: Props) {
         )}
 
         {isSale && (
-          <span className="absolute top-2 left-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 uppercase tracking-wider">
+          <span className="absolute top-2 left-2 bg-[#d4af37] text-[#0a0a0a] text-[10px] font-bold px-2 py-1 uppercase tracking-wider">
             Sale
           </span>
         )}
 
         {isNew && !isSale && (
-          <span className="absolute top-2 left-2 bg-black text-white text-[10px] font-bold px-2 py-1 uppercase tracking-wider">
+          <span className="absolute top-2 left-2 bg-[#0a0a0a] text-[#d4af37] border border-[#d4af37] text-[10px] font-bold px-2 py-1 uppercase tracking-wider">
             New
           </span>
         )}
       </div>
 
       <div className="mt-3 flex flex-col gap-1">
-        <h3 className="text-sm font-medium text-gray-900 line-clamp-2 leading-snug group-hover:text-gray-600 transition">
+        <h3 className="text-sm font-medium text-[#f5f5f5] line-clamp-2 leading-snug group-hover:text-[#d4af37] transition">
           {product.name}
         </h3>
 
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-black">
+          <span className="text-sm font-bold text-[#f5f5f5]">
             ৳{product.price.toLocaleString()}
           </span>
           {oldPrice && (
-            <span className="text-xs text-gray-400 line-through">
+            <span className="text-xs text-[#888] line-through">
               ৳{oldPrice.toLocaleString()}
             </span>
           )}

@@ -16,6 +16,7 @@ export type CartItem = {
   quantity: number;
   size?: string;
   color?: string;
+  maxStock?: number;
 };
 
 type CartContextType = {
@@ -68,7 +69,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
     quantity: number = 1
   ) => {
     setItems((prev) => {
-      // Check if same item with same size+color exists
       const existingIndex = prev.findIndex(
         (item) =>
           item.id === newItem.id &&
@@ -77,17 +77,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
       );
 
       if (existingIndex >= 0) {
-        // Update quantity
         const updated = [...prev];
+        const existing = updated[existingIndex];
+        const max = newItem.maxStock ?? existing.maxStock ?? 99;
+        const newQty = Math.min(existing.quantity + quantity, max);
+
         updated[existingIndex] = {
-          ...updated[existingIndex],
-          quantity: updated[existingIndex].quantity + quantity,
+          ...existing,
+          quantity: newQty,
+          maxStock: max,
         };
         return updated;
       }
 
-      // Add new item
-      return [...prev, { ...newItem, quantity }];
+      const max = newItem.maxStock ?? 99;
+      return [...prev, { ...newItem, quantity: Math.min(quantity, max), maxStock: max }];
     });
   };
 
@@ -112,11 +116,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
 
     setItems((prev) =>
-      prev.map((item) =>
-        item.id === id && item.size === size && item.color === color
-          ? { ...item, quantity }
-          : item
-      )
+      prev.map((item) => {
+        if (item.id === id && item.size === size && item.color === color) {
+          const max = item.maxStock ?? 99;
+          return { ...item, quantity: Math.min(quantity, max) };
+        }
+        return item;
+      })
     );
   };
 

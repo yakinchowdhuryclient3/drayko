@@ -39,16 +39,18 @@ export default function WinterCollectionClient({ products }: Props) {
 
   return (
     <div className="container-custom py-6 md:py-10">
-      <div className="flex items-center justify-between mb-6 pb-4 border-b border-gray-200">
-        <p className="text-xs md:text-sm text-gray-600">
+      <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#2a2a2a]">
+        <p className="text-xs md:text-sm text-[#a0a0a0]">
           Showing{" "}
-          <span className="font-bold text-black">{sortedProducts.length}</span>{" "}
+          <span className="font-bold text-[#d4af37]">
+            {sortedProducts.length}
+          </span>{" "}
           products
         </p>
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortOption)}
-          className="h-9 px-3 border border-gray-300 text-xs md:text-sm focus:outline-none focus:border-black transition bg-white"
+          className="h-9 px-3 border border-[#3a3a3a] bg-[#1a1a1a] text-[#f5f5f5] text-xs md:text-sm focus:outline-none focus:border-[#d4af37] transition"
         >
           <option value="relevance">Sort: Featured</option>
           <option value="price-low">Price: Low to High</option>
@@ -65,7 +67,7 @@ export default function WinterCollectionClient({ products }: Props) {
         </div>
       ) : (
         <div className="text-center py-16">
-          <p className="text-gray-500">Winter collection coming soon</p>
+          <p className="text-[#a0a0a0]">Winter collection coming soon</p>
         </div>
       )}
     </div>

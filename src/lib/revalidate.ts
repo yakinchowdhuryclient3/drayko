@@ -5,11 +5,8 @@ export async function revalidateSite() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        paths: [
-          "/",
-          "/sale",
-          "/winter-collection",
-        ],
+        revalidateAll: true,
+        paths: ["/", "/sale"],
       }),
     });
   } catch (error) {
