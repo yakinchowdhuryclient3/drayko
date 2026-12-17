@@ -1,4 +1,3 @@
-// Call this after any admin save operation to refresh website cache
 export async function revalidateSite() {
   try {
     await fetch("/api/revalidate", {

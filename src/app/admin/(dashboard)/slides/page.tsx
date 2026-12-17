@@ -222,7 +222,7 @@ export default function SlidesAdminPage() {
     setSaving(false);
     handleCancel();
     await loadSlides();
-    revalidateSite();
+    await revalidateSite();
   };
 
   // ============ DELETE ============
@@ -243,7 +243,7 @@ export default function SlidesAdminPage() {
     } else {
       await resequenceAll();
       await loadSlides();
-      revalidateSite();
+      await revalidateSite();
     }
     setDeletingId(null);
   };
@@ -259,7 +259,7 @@ export default function SlidesAdminPage() {
       alert("Error: " + error.message);
     } else {
       await loadSlides();
-      revalidateSite();
+      await revalidateSite();
     }
   };
 
@@ -297,7 +297,7 @@ export default function SlidesAdminPage() {
       }
 
       await loadSlides();
-      revalidateSite();
+      await revalidateSite();
     } catch (error) {
       console.error("Move failed:", error);
       alert("Failed to move slide");
@@ -312,48 +312,34 @@ export default function SlidesAdminPage() {
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 md:mb-8">
         <div>
-          <h1 className="text-xl md:text-3xl font-bold uppercase tracking-wide">
+          <h1 className="text-xl md:text-3xl font-bold uppercase tracking-wide text-[#f5f5f5]">
             Hero Slides
           </h1>
-          <p className="text-xs md:text-sm text-gray-500 mt-1">
+          <p className="text-xs md:text-sm text-[#a0a0a0] mt-1">
             Manage home page slider images
           </p>
         </div>
         <button
           onClick={handleAddClick}
-          className="inline-flex items-center justify-center gap-2 bg-black text-white px-4 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition w-full md:w-auto"
+          className="inline-flex items-center justify-center gap-2 bg-[#d4af37] text-[#0a0a0a] px-4 py-2.5 text-xs md:text-sm font-bold uppercase tracking-wider hover:bg-[#f5d76e] transition w-full md:w-auto"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          Add Slide
+          + Add Slide
         </button>
       </div>
 
       {/* INFO */}
-      <div className="mb-4 bg-blue-50 border border-blue-200 px-4 py-3 text-xs md:text-sm text-blue-700">
+      <div className="mb-4 bg-blue-500/10 border border-blue-500/30 px-4 py-3 text-xs md:text-sm text-blue-300">
         <strong>Tip:</strong> Recommended image size <b>1920×1080</b> or larger.
         Order here = order on website slider.
       </div>
 
       {/* LIST */}
       {loading ? (
-        <div className="bg-white border border-gray-200 p-8 text-center text-gray-500">
+        <div className="bg-[#1a1a1a] border border-[#2a2a2a] p-8 text-center text-[#a0a0a0]">
           Loading...
         </div>
       ) : slides.length === 0 ? (
-        <div className="bg-white border border-gray-200 p-8 text-center text-gray-500">
+        <div className="bg-[#1a1a1a] border border-[#2a2a2a] p-8 text-center text-[#a0a0a0]">
           No slides yet. Click &apos;Add Slide&apos; to create your first hero
           slide.
         </div>
@@ -362,15 +348,15 @@ export default function SlidesAdminPage() {
           {slides.map((slide) => (
             <div
               key={slide.id}
-              className={`bg-white border p-4 transition ${
+              className={`bg-[#1a1a1a] border p-4 transition ${
                 movingId === slide.id
-                  ? "border-blue-500 opacity-60"
-                  : "border-gray-200"
+                  ? "border-[#d4af37] opacity-60"
+                  : "border-[#2a2a2a]"
               }`}
             >
               <div className="flex flex-col md:flex-row gap-4">
                 {/* Image */}
-                <div className="w-full md:w-48 h-32 md:h-28 bg-gray-100 border border-gray-200 overflow-hidden flex-shrink-0 cursor-pointer">
+                <div className="w-full md:w-48 h-32 md:h-28 bg-[#0a0a0a] border border-[#2a2a2a] overflow-hidden flex-shrink-0 cursor-pointer">
                   <img
                     src={slide.image_url}
                     alt={slide.title || "Slide"}
@@ -382,35 +368,35 @@ export default function SlidesAdminPage() {
                 {/* Info */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-start gap-2 mb-2 flex-wrap">
-                    <h3 className="font-bold text-base">
+                    <h3 className="font-bold text-base text-[#f5f5f5]">
                       {slide.title || "(No title)"}
                     </h3>
                     <button
                       onClick={() => handleToggleActive(slide)}
                       className={`text-[10px] font-bold uppercase px-2 py-1 ${
                         slide.is_active
-                          ? "bg-green-100 text-green-700"
-                          : "bg-gray-100 text-gray-500"
+                          ? "bg-green-500/20 text-green-400"
+                          : "bg-[#222] text-[#666]"
                       }`}
                     >
                       {slide.is_active ? "Active" : "Inactive"}
                     </button>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-[#a0a0a0]">
                       Order: {slide.sort_order}
                     </span>
                   </div>
 
                   {slide.subtitle && (
-                    <p className="text-sm text-gray-600 mb-1">
+                    <p className="text-sm text-[#a0a0a0] mb-1">
                       {slide.subtitle}
                     </p>
                   )}
 
-                  <div className="flex flex-wrap gap-3 mt-2 text-xs text-gray-500">
+                  <div className="flex flex-wrap gap-3 mt-2 text-xs text-[#a0a0a0]">
                     {slide.cta_text && (
                       <span>
                         Button:{" "}
-                        <span className="font-semibold text-black">
+                        <span className="font-semibold text-[#d4af37]">
                           {slide.cta_text}
                         </span>
                       </span>
@@ -418,7 +404,7 @@ export default function SlidesAdminPage() {
                     {slide.cta_link && (
                       <span>
                         Link:{" "}
-                        <span className="font-mono text-black">
+                        <span className="font-mono text-[#f5f5f5]">
                           {slide.cta_link}
                         </span>
                       </span>
@@ -432,56 +418,30 @@ export default function SlidesAdminPage() {
                     <button
                       onClick={() => handleMove(slide, "up")}
                       disabled={movingId === slide.id}
-                      className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:bg-gray-100 transition disabled:opacity-50"
-                      aria-label="Move up"
+                      className="w-8 h-8 flex items-center justify-center border border-[#3a3a3a] text-[#f5f5f5] hover:bg-[#222] transition disabled:opacity-50"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="18 15 12 9 6 15" />
-                      </svg>
+                      ↑
                     </button>
                     <button
                       onClick={() => handleMove(slide, "down")}
                       disabled={movingId === slide.id}
-                      className="w-8 h-8 flex items-center justify-center border border-gray-300 hover:bg-gray-100 transition disabled:opacity-50"
-                      aria-label="Move down"
+                      className="w-8 h-8 flex items-center justify-center border border-[#3a3a3a] text-[#f5f5f5] hover:bg-[#222] transition disabled:opacity-50"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <polyline points="6 9 12 15 18 9" />
-                      </svg>
+                      ↓
                     </button>
                   </div>
 
                   <div className="flex md:flex-col gap-2">
                     <button
                       onClick={() => handleEditClick(slide)}
-                      className="h-8 px-3 border border-gray-300 text-[11px] font-bold uppercase tracking-wider hover:bg-gray-100 transition"
+                      className="h-8 px-3 border border-[#3a3a3a] text-[11px] font-bold uppercase text-[#f5f5f5] hover:border-[#d4af37] hover:text-[#d4af37] transition"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(slide.id)}
                       disabled={deletingId === slide.id}
-                      className="h-8 px-3 border border-red-300 text-[11px] font-bold uppercase tracking-wider text-red-600 hover:bg-red-50 transition disabled:opacity-50"
+                      className="h-8 px-3 border border-red-500/40 text-[11px] font-bold uppercase text-red-400 hover:bg-red-500/10 transition disabled:opacity-50"
                     >
                       {deletingId === slide.id ? "..." : "Delete"}
                     </button>
@@ -495,43 +455,29 @@ export default function SlidesAdminPage() {
 
       {/* FORM MODAL */}
       {showForm && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-start justify-center p-4 overflow-y-auto">
-          <div className="bg-white w-full max-w-xl my-8">
-            <div className="border-b border-gray-200 px-5 md:px-6 py-4 flex items-center justify-between sticky top-0 bg-white z-10">
-              <h2 className="text-base md:text-lg font-bold uppercase tracking-wide">
+        <div className="fixed inset-0 bg-black/70 z-50 flex items-start justify-center p-4 overflow-y-auto">
+          <div className="bg-[#111] border border-[#2a2a2a] w-full max-w-xl my-8">
+            <div className="border-b border-[#2a2a2a] px-5 md:px-6 py-4 flex items-center justify-between sticky top-0 bg-[#111] z-10">
+              <h2 className="text-base md:text-lg font-bold uppercase tracking-wide text-[#f5f5f5]">
                 {editingId ? "Edit Slide" : "Add Slide"}
               </h2>
               <button
                 onClick={handleCancel}
-                className="p-1 hover:bg-gray-100 transition"
-                aria-label="Close"
+                className="p-1 hover:bg-[#222] text-[#f5f5f5]"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
+                ✕
               </button>
             </div>
 
             <form onSubmit={handleSave} className="p-5 md:p-6 space-y-5">
               {/* IMAGE */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider mb-2">
-                  Slide Image <span className="text-red-600">*</span>
+                <label className="block text-xs font-bold uppercase tracking-wider mb-2 text-[#a0a0a0]">
+                  Slide Image <span className="text-red-400">*</span>
                 </label>
 
                 {form.image_url ? (
-                  <div className="relative border border-gray-200 bg-gray-50">
+                  <div className="relative border border-[#2a2a2a] bg-[#1a1a1a]">
                     <img
                       src={form.image_url}
                       alt="Slide"
@@ -540,23 +486,9 @@ export default function SlidesAdminPage() {
                     <button
                       type="button"
                       onClick={removeImage}
-                      className="absolute top-3 right-3 w-8 h-8 bg-red-500 text-white flex items-center justify-center hover:bg-red-600 transition"
-                      aria-label="Remove"
+                      className="absolute top-3 right-3 w-8 h-8 bg-red-500 text-white flex items-center justify-center hover:bg-red-600"
                     >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <line x1="18" y1="6" x2="6" y2="18" />
-                        <line x1="6" y1="6" x2="18" y2="18" />
-                      </svg>
+                      ✕
                     </button>
                   </div>
                 ) : (
@@ -572,60 +504,11 @@ export default function SlidesAdminPage() {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={uploading}
-                      className="w-full h-40 border-2 border-dashed border-gray-300 hover:border-black transition flex flex-col items-center justify-center gap-2 text-gray-500 hover:text-black disabled:opacity-50"
+                      className="w-full h-40 border-2 border-dashed border-[#3a3a3a] hover:border-[#d4af37] transition flex flex-col items-center justify-center gap-2 text-[#a0a0a0] hover:text-[#d4af37] disabled:opacity-50"
                     >
-                      {uploading ? (
-                        <>
-                          <svg
-                            className="animate-spin"
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="32"
-                            height="32"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-                          </svg>
-                          <span className="text-xs font-semibold">
-                            Uploading...
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="32"
-                            height="32"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          >
-                            <rect
-                              width="18"
-                              height="18"
-                              x="3"
-                              y="3"
-                              rx="2"
-                              ry="2"
-                            />
-                            <circle cx="9" cy="9" r="2" />
-                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                          </svg>
-                          <span className="text-xs font-semibold">
-                            Click to Upload Slide Image
-                          </span>
-                          <span className="text-[10px]">
-                            1920×1080 recommended • Max 5MB
-                          </span>
-                        </>
-                      )}
+                      {uploading
+                        ? "Uploading..."
+                        : "Click to Upload Slide Image"}
                     </button>
                   </>
                 )}
@@ -633,7 +516,7 @@ export default function SlidesAdminPage() {
 
               {/* TITLE */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-[#a0a0a0]">
                   Title
                 </label>
                 <input
@@ -643,13 +526,13 @@ export default function SlidesAdminPage() {
                     setForm({ ...form, title: e.target.value })
                   }
                   placeholder="e.g. Winter Collection 2026"
-                  className="w-full h-11 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
+                  className="w-full h-11 px-3 border border-[#3a3a3a] bg-[#1a1a1a] text-[#f5f5f5] text-sm focus:outline-none focus:border-[#d4af37] transition"
                 />
               </div>
 
               {/* SUBTITLE */}
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-[#a0a0a0]">
                   Subtitle
                 </label>
                 <input
@@ -659,14 +542,14 @@ export default function SlidesAdminPage() {
                     setForm({ ...form, subtitle: e.target.value })
                   }
                   placeholder="e.g. Premium quality, timeless style"
-                  className="w-full h-11 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
+                  className="w-full h-11 px-3 border border-[#3a3a3a] bg-[#1a1a1a] text-[#f5f5f5] text-sm focus:outline-none focus:border-[#d4af37] transition"
                 />
               </div>
 
               {/* CTA */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-[#a0a0a0]">
                     Button Text
                   </label>
                   <input
@@ -676,12 +559,12 @@ export default function SlidesAdminPage() {
                       setForm({ ...form, cta_text: e.target.value })
                     }
                     placeholder="e.g. Shop Now"
-                    className="w-full h-11 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
+                    className="w-full h-11 px-3 border border-[#3a3a3a] bg-[#1a1a1a] text-[#f5f5f5] text-sm focus:outline-none focus:border-[#d4af37] transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 text-[#a0a0a0]">
                     Button Link
                   </label>
                   <input
@@ -691,7 +574,7 @@ export default function SlidesAdminPage() {
                       setForm({ ...form, cta_link: e.target.value })
                     }
                     placeholder="e.g. /winter-collection"
-                    className="w-full h-11 px-3 border border-gray-300 text-sm focus:outline-none focus:border-black transition"
+                    className="w-full h-11 px-3 border border-[#3a3a3a] bg-[#1a1a1a] text-[#f5f5f5] text-sm focus:outline-none focus:border-[#d4af37] transition"
                   />
                 </div>
               </div>
@@ -705,11 +588,11 @@ export default function SlidesAdminPage() {
                   onChange={(e) =>
                     setForm({ ...form, is_active: e.target.checked })
                   }
-                  className="w-4 h-4"
+                  className="w-4 h-4 accent-[#d4af37]"
                 />
                 <label
                   htmlFor="is_active"
-                  className="text-sm font-semibold cursor-pointer"
+                  className="text-sm font-semibold cursor-pointer text-[#f5f5f5]"
                 >
                   Active (show on website)
                 </label>
@@ -720,14 +603,14 @@ export default function SlidesAdminPage() {
                 <button
                   type="button"
                   onClick={handleCancel}
-                  className="flex-1 h-11 border border-gray-300 text-sm font-bold uppercase tracking-wider hover:bg-gray-50 transition"
+                  className="flex-1 h-11 border border-[#3a3a3a] text-sm font-bold uppercase text-[#f5f5f5] hover:bg-[#222]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploading || !form.image_url}
-                  className="flex-1 h-11 bg-black text-white text-sm font-bold uppercase tracking-wider hover:bg-gray-800 transition disabled:opacity-50"
+                  className="flex-1 h-11 bg-[#d4af37] text-[#0a0a0a] text-sm font-bold uppercase hover:bg-[#f5d76e] disabled:opacity-50"
                 >
                   {saving ? "Saving..." : editingId ? "Update" : "Create"}
                 </button>
@@ -750,17 +633,19 @@ export default function SlidesAdminPage() {
             {slides
               .filter((s) => s.id === previewId)
               .map((slide) => (
-                <div key={slide.id} className="bg-white">
+                <div key={slide.id} className="bg-[#1a1a1a]">
                   <img
                     src={slide.image_url}
                     alt={slide.title || "Slide"}
                     className="w-full max-h-[80vh] object-contain"
                   />
                   {slide.title && (
-                    <div className="p-4 border-t border-gray-200">
-                      <h3 className="font-bold text-lg">{slide.title}</h3>
+                    <div className="p-4 border-t border-[#2a2a2a]">
+                      <h3 className="font-bold text-lg text-[#f5f5f5]">
+                        {slide.title}
+                      </h3>
                       {slide.subtitle && (
-                        <p className="text-sm text-gray-600">
+                        <p className="text-sm text-[#a0a0a0]">
                           {slide.subtitle}
                         </p>
                       )}
@@ -770,23 +655,9 @@ export default function SlidesAdminPage() {
               ))}
             <button
               onClick={() => setPreviewId(null)}
-              className="absolute -top-10 right-0 w-10 h-10 bg-white text-black flex items-center justify-center hover:bg-gray-200 transition"
-              aria-label="Close"
+              className="absolute -top-10 right-0 w-10 h-10 bg-[#d4af37] text-[#0a0a0a] flex items-center justify-center hover:bg-[#f5d76e]"
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              ✕
             </button>
           </div>
         </div>
